@@ -1,15 +1,13 @@
-import random
-
 
 class neuron:
-    def __init__(self,weights):
+    def __init__(self,weights, bias):
         self.weights = weights
         self.old_weights = []
         self.activation_value = 0
-        self.learning_rate = 0.01
+        self.learning_rate = 0.5
         self.lamb = 0.8
-        self.momentum = 0.1
-        self.bias = 1
+        self.momentum = 0.01
+        self.bias = bias
         self.prev_deltas = [0.0] * len(weights)
         self.prev_deltas_of_bias = 0.0
         self.local_grad = 0.0
@@ -29,8 +27,8 @@ class neuron:
         self.local_grad = self.lamb* self.activation_value * error * (1-self.activation_value)
 
     def update_weights(self, prev_layer_outputs):
-        print(f"old weights are: {self.weights}")
-        self.old_weights = self.weights
+        # print(f"old weights are: {self.weights}")
+        self.old_weights = self.weights.copy()
         for i,prev_layer_output in enumerate(prev_layer_outputs):
             delta_ij = self.learning_rate * self.local_grad * prev_layer_output + (self.momentum * self.prev_deltas[i])
             self.weights[i] += delta_ij
@@ -39,5 +37,5 @@ class neuron:
         delta_ij = self.learning_rate * self.local_grad + (self.momentum * self.prev_deltas_of_bias)
         self.bias += delta_ij
         self.prev_deltas_of_bias = delta_ij
-        print(f"new weights are: {self.weights}")
+        # print(f"new weights are: {self.weights}")
         
