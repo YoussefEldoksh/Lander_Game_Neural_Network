@@ -15,27 +15,29 @@ class network:
         for i in range(1,len(self.layers)):
             self.layers[i].feedforward(self.layers[i-1].outputs)
             # print(f"layer {i} values: {self.layers[i].outputs}")
-        self.predictions = self.layers[-1].outputs
-        # self.errors.append(sum([(target - pred)**2 for target, pred in zip(targets,self.layers[-1].outputs)]))    
+        self.predictions.append(self.layers[-1].outputs)   
         if isTraining:
             self.backpropagation(targets)
     
     def backpropagation(self,targets = None):
         for i in range(len(self.layers)-1,0,-1):
-            # print(f"in backpropagation layer {i}")
             if i == len(self.layers)-1:         
-                # print(f" error sum = {self.errors}") 
                 self.layers[i].backpropagation(targets, self.layers[i-1].outputs)
             else:
                 self.layers[i].backpropagation(None ,self.layers[i-1].outputs, self.layers[i+1])
             
     def train_step(self, inputs, targets, isTraining = True):
+        self.predictions = []
         for i in range(len(inputs)):
             self.layers[0].outputs = inputs[i]
             if isTraining:
                 self.feedforward(targets[i],True)
             else:
                 self.feedforward(targets[i],False)
+
+        targets_and_predictions = list(zip(targets,self.predictions))
+        for target,prediction in targets_and_predictions:
+            self.errors.append(sum([(targ - pred)**2 for targ, pred in zip(target,prediction)])) 
         
         mse = sum(self.errors) * (1/(2*len(self.errors)))
         self.errors = []
@@ -51,9 +53,10 @@ class network:
                 csv_writer.writerow(layer_i)
                 
     def predict(self, inputs):
+        self.predictions = []
         self.layers[0].outputs = inputs
         self.feedforward(isTraining = False)
-        return [self.predictions[1],self.predictions[0]]
+        return [self.predictions[0][1],self.predictions[0][0]]
     
     def test_model(self):
         pass
